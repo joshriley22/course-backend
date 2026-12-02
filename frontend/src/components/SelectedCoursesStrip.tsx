@@ -25,11 +25,20 @@ export function SelectedCoursesStrip({ courses, totalCredits, onRemove, onShowDe
         <div className='selected-courses-strip flex flex-col'>
             <div className='selected-courses-strip-caption flex flex-row items-center justify-between'>
                 <h2>Selected Courses</h2>
-                <span className='selected-courses-strip-count'>{totalCredits}/{CREDIT_CAP} credits</span>
+                <span id='selected-courses-count' className='selected-courses-strip-count'>{totalCredits}/{CREDIT_CAP} credits</span>
             </div>
-            <div className='selected-courses-strip-scroll flex flex-row'>
+            {/* Always a Tab stop, so Tab users hear this section between the schedule and the
+                search panel even when it has no courses (and nothing else to focus). Like the
+                schedule grid, it also makes the strip scrollable from the keyboard. */}
+            <div
+                className='selected-courses-strip-scroll flex flex-row'
+                role='region'
+                tabIndex={0}
+                aria-label='Selected Courses'
+                aria-describedby={courses.length === 0 ? 'selected-courses-count selected-courses-empty' : 'selected-courses-count'}
+            >
                 {courses.length === 0 && (
-                    <div className='selected-courses-strip-empty flex items-center justify-center'>
+                    <div id='selected-courses-empty' className='selected-courses-strip-empty flex items-center justify-center'>
                         Add courses from the search panel to build your schedule.
                     </div>
                 )}
