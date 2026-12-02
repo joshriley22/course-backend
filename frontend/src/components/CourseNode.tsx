@@ -171,16 +171,25 @@ export function CourseNode({ id, data }: Pick<CourseNodeProps, 'id' | 'data'>) {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ height: { duration: ANIMATION_DURATION }, opacity: { duration: ANIMATION_DURATION + 0.3 } }}>
                 <div className='course-node-actions flex flex-col items-center justify-center'>
-                    <button className='course-node-details-btn nodrag' onClick={ (e) => {e.stopPropagation(); actions?.openDetails(data);} }>More Details</button>
+                    {/* Labels name the course, since every card has the same button text.
+                        Visible text stays first so voice-control commands still match. */}
+                    <button
+                        className='course-node-details-btn nodrag'
+                        aria-label={`More Details: ${name}`}
+                        onClick={ (e) => {e.stopPropagation(); actions?.openDetails(data);} }>
+                        More Details
+                    </button>
                     <button
                         className='course-node-details-btn course-node-schedule-btn nodrag'
                         disabled={isScheduled}
+                        aria-label={`${isScheduled ? 'Added' : 'Add to Schedule'}: ${name}`}
                         onClick={ (e) => {e.stopPropagation(); actions?.addToSchedule(data);} }>
                         {isScheduled ? 'Added' : 'Add to Schedule'}
                     </button>
                     <button
                         className='course-node-details-btn course-node-schedule-btn nodrag'
                         disabled={taken}
+                        aria-label={`${taken ? 'Taken' : 'Mark as Taken'}: ${name}`}
                         onClick={ (e) => {e.stopPropagation(); addCourseToTaken(code, number);} }>
                         {taken ? 'Taken' : 'Mark as Taken'}
                     </button>

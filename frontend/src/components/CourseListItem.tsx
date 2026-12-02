@@ -82,6 +82,9 @@ export function CourseListItem({ course, isSelected = false, disabledByCap = fal
                             className={`course-list-item-add${isSelected ? ' course-list-item-add--active' : ''}`}
                             disabled={disabledByCap && !isSelected}
                             title={disabledByCap && !isSelected ? `Adding this would exceed the 20-credit cap` : undefined}
+                            // Every card has the same button text, so name the course. The visible
+                            // text comes first so voice-control commands like "click Add to Schedule" still match.
+                            aria-label={`${addLabel}: ${course.name}`}
                             onClick={(e) => { e.stopPropagation(); onToggleSelected(course); }}
                         >
                             {isSelected ? <CheckIcon /> : <PlusIcon />}
@@ -89,7 +92,12 @@ export function CourseListItem({ course, isSelected = false, disabledByCap = fal
                         </button>
                     )}
                     {onShowReviews && (
-                        <button type='button' className='course-list-item-ghost' onClick={(e) => { e.stopPropagation(); onShowReviews(course); }}>
+                        <button
+                            type='button'
+                            className='course-list-item-ghost'
+                            aria-label={`Reviews: ${course.name}`}
+                            onClick={(e) => { e.stopPropagation(); onShowReviews(course); }}
+                        >
                             Reviews
                         </button>
                     )}

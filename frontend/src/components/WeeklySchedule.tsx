@@ -62,21 +62,24 @@ export function WeeklySchedule({ courses, onSelectCourse, onGenerate, generating
         <div className='weekly-schedule flex flex-col'>
             <div className='weekly-schedule-caption flex flex-row items-center justify-between'>
                 <h2>Your Schedule</h2>
+                {/* The space on the right is kept free for the Generate button, drawn there below */}
                 <div className='weekly-schedule-actions flex flex-row items-center'>
                     {notice && <span className='weekly-schedule-notice' role='status'>{notice}</span>}
-                    <button
-                        type='button'
-                        className='weekly-schedule-generate'
-                        onClick={onGenerate}
-                        disabled={generating}
-                    >
-                        {generating ? 'Generating…' : 'Generate Recommendations'}
-                    </button>
                 </div>
             </div>
-            {/* Browsers make a scroll area a Tab stop when it has nothing focusable inside
-                (an empty schedule), so give it a name a screen reader can announce. */}
-            <div className='weekly-schedule-scroll' role='region' aria-label='Weekly schedule grid'>
+            {/* Tab order: this grid area first (always a Tab stop, which also lets keyboard
+                users scroll it), then Generate Recommendations, then the course blocks.
+                Tab follows the HTML, so the button lives here, ahead of the blocks, and
+                CSS draws it in the caption's top-right corner. */}
+            <div className='weekly-schedule-scroll' role='region' aria-label='Weekly schedule grid' tabIndex={0}>
+                <button
+                    type='button'
+                    className='weekly-schedule-generate'
+                    onClick={onGenerate}
+                    disabled={generating}
+                >
+                    {generating ? 'Generating…' : 'Generate Recommendations'}
+                </button>
                 <div className='weekly-schedule-grid' style={{ gridTemplateRows: `36px ${gridHeight}px` }}>
                     <div className='weekly-schedule-corner' />
                     {SCHEDULE_DAYS.map((day) => (
@@ -119,7 +122,9 @@ export function WeeklySchedule({ courses, onSelectCourse, onGenerate, generating
                                             className='weekly-schedule-block weekly-schedule-block--selected'
                                             // The visible text drops the name and time on short blocks and
                                             // never shows the day, so spell everything out for screen readers.
-                                            aria-label={`${course.code} ${course.number}, ${course.name}, ${DAY_NAMES[block.day] ?? block.day} ${timeRange}`}
+                                            // Name first: screen readers say course names clearly, while
+                                            // subject codes like "MDST" come out as odd made-up words.
+                                            aria-label={`${course.name}, ${course.code} ${course.number}, ${DAY_NAMES[block.day] ?? block.day} ${timeRange}`}
                                             style={{
                                                 top,
                                                 height: blockHeight,

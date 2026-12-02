@@ -51,6 +51,14 @@ export function SelectedCoursesStrip({ courses, totalCredits, onRemove, onShowDe
                                 <button
                                     type='button'
                                     className='selected-course-open flex flex-col'
+                                    // Name first so screen readers lead with words, not the subject code
+                                    aria-label={[
+                                        course.name,
+                                        `${course.code} ${course.number}`,
+                                        course.credits != null ? `${course.credits} credit${course.credits === 1 ? '' : 's'}` : null,
+                                        session ? `${formatSessionDays(session.days)} ${formatSessionTime(session.startTime, session.endTime)}` : 'time to be decided',
+                                        'view details',
+                                    ].filter(Boolean).join(', ')}
                                     onClick={() => onShowDetails(course)}
                                 >
                                     <span className='selected-course-code'>{course.code} {course.number}</span>

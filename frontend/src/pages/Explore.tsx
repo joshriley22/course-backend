@@ -28,6 +28,7 @@ const edgeTypes = { courseEdge: CourseEdge, coprereqEdge: CoPrereqEdge };
 // Module-level so its identity never changes; a new nodeTypes object makes
 // React Flow remount every node and lose keyboard focus.
 const nodeTypes = { courseNode: CourseNode };
+const FIELD_CREDITS_ID = 'field-credits';
 
 function Flow({ nodeProps, edgeProps, nodeTypes, edgeTypes, onNodesChange, onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick }) {
   const { fitView } = useReactFlow();
@@ -189,9 +190,26 @@ export function Explore() {
                   <Header codes={majors} currentIndex={majorIndex} onPrev={() => handlePrev(setMajorIndex, majors)} onNext={() => handleNext(setMajorIndex, majors)} tier='major'>
                     <MajorSearch majors={majors} longNames={longNames} onSelect={(major) => setMajorIndex(majors.indexOf(major))} />
                   </Header>
-                  <Header codes={formattedFields} currentIndex={fieldIndex} onPrev={() => handlePrev(setFieldIndex, fields)} onNext={() => handleNext(setFieldIndex, fields)} tier='field' />
+                  <Header
+                    codes={formattedFields}
+                    currentIndex={fieldIndex}
+                    onPrev={() => handlePrev(setFieldIndex, fields)}
+                    onNext={() => handleNext(setFieldIndex, fields)}
+                    tier='field'
+                    // Tab users hear the credits with the requirement: "Next requirement, button, <name>, 3 credits required"
+                    describedById={credits[fieldIndex] != null ? FIELD_CREDITS_ID : undefined}
+                  />
                   {codes.length >= CODE_FILTER_THRESHOLD && (
                     <Header codes={codes} currentIndex={codeIndex} onPrev={() => handlePrev(setCodeIndex, codes)} onNext={() => handleNext(setCodeIndex, codes)} tier='code' />
+                  )}
+                  {/* Before the graph in the HTML so NVDA reads it before the course nodes; CSS
+                      still draws it in the bottom-right corner. role='status' announces the new
+                      number when the requirement changes. */}
+                  {credits[fieldIndex] != null && (
+                    <div id={FIELD_CREDITS_ID} className='field-credits' role='status'>
+                      <span className='field-credits-value'>{credits[fieldIndex]}</span>
+                      <span className='field-credits-label'> credits required</span>
+                    </div>
                   )}
                   <ReactFlowProvider>
                     <GraphActions.Provider value={graphActions}>
@@ -208,12 +226,6 @@ export function Explore() {
                       />
                     </GraphActions.Provider>
                 </ReactFlowProvider>
-                  {credits[fieldIndex] != null && (
-                    <div className='field-credits' aria-label={`${credits[fieldIndex]} credits needed for this field`}>
-                      <span className='field-credits-value'>{credits[fieldIndex]}</span>
-                      <span className='field-credits-label'>credits required</span>
-                    </div>
-                  )}
         </motion.div>
         <AnimatePresence>
         { detailMode && nodeInfo != null && (
