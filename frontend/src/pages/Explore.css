@@ -42,8 +42,12 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  /* White fill keeps the text inside at maximum contrast. The page behind is
+     near-white, so no fill could reach 3:1 against it (even gray-300 is ~1.5:1);
+     the ring defines the shape instead: orange-600 is 3.7-4.0:1 against the
+     page gradient (WCAG 1.4.11), where orange-500 was 2.7-2.9:1. */
   background: var(--gray-0);
-  border: 6px solid var(--orange-500);
+  border: 6px solid var(--orange-600);
   box-shadow: 0 10px 28px rgba(23, 29, 51, 0.16);
 }
 
@@ -60,7 +64,8 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gray-500);
+  /* 10px text needs 4.5:1: gray-600 on white is 6.6:1 (gray-500 was 4.4:1) */
+  color: var(--gray-600);
 }
 
 #graph-container .react-flow__attribution {
