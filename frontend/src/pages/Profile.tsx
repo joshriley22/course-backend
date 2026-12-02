@@ -139,12 +139,12 @@ function ProfileContent({ username }: { username: string }) {
             <motion.div id='content-container' className='profile-page main-content flex flex-col full-width full-height' {...pageTransition}>
                 <section className='profile-welcome flex flex-col' aria-labelledby='profile-welcome-title'>
                     <h1 id='profile-welcome-title'>Welcome, {username}!</h1>
+                    {/* Each row reads label → current value → action, on screen and to screen
+                        readers. The group is named by its label, so Tab users entering the
+                        row hear "My school" / "My majors" first. */}
                     <div className='profile-majors flex flex-row items-center justify-between'>
-                        <div className='profile-majors-list flex flex-row items-center'>
-                            <span className='profile-majors-label'>My school:</span>
-                            <button type='button' className='profile-link-btn' onClick={() => setSchoolPickerOpen(true)}>
-                                {selectedSchool ? 'Change school' : 'Select school'}
-                            </button>
+                        <div className='profile-majors-list flex flex-row items-center' role='group' aria-labelledby='profile-school-label'>
+                            <span id='profile-school-label' className='profile-majors-label'>My school:</span>
                             {selectedSchool == null ? (
                                 <span className='profile-majors-empty'>None</span>
                             ) : (
@@ -162,14 +162,14 @@ function ProfileContent({ username }: { username: string }) {
                                     </li>
                                 </ul>
                             )}
+                            <button type='button' className='profile-link-btn' onClick={() => setSchoolPickerOpen(true)}>
+                                {selectedSchool ? 'Change school' : 'Select school'}
+                            </button>
                         </div>
                     </div>
                     <div className='profile-majors flex flex-row items-center justify-between'>
-                        <div className='profile-majors-list flex flex-row items-center'>
-                            <span className='profile-majors-label'>My majors:</span>
-                            <button type='button' className='profile-link-btn' onClick={() => setAddMajorOpen(true)}>
-                                Add major(s)
-                            </button>
+                        <div className='profile-majors-list flex flex-row items-center' role='group' aria-labelledby='profile-majors-label'>
+                            <span id='profile-majors-label' className='profile-majors-label'>My majors:</span>
                             {selectedMajors.length === 0 ? (
                                 <span className='profile-majors-empty'>None</span>
                             ) : (
@@ -189,6 +189,9 @@ function ProfileContent({ username }: { username: string }) {
                                     ))}
                                 </ul>
                             )}
+                            <button type='button' className='profile-link-btn' onClick={() => setAddMajorOpen(true)}>
+                                Add major(s)
+                            </button>
                         </div>
                     </div>
                 </section>
