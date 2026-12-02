@@ -30,6 +30,23 @@ const edgeTypes = { courseEdge: CourseEdge, coprereqEdge: CoPrereqEdge };
 const nodeTypes = { courseNode: CourseNode };
 const FIELD_CREDITS_ID = 'field-credits';
 
+// A course card rests about 170px tall in flow units (138px card + wrapper padding).
+// Cards whose tops are within half of that count as the same visual row.
+const ROW_TOLERANCE = 85;
+
+/** Rank nodes row by row: top row left to right, then the next row down. */
+function rowByRowRank(nodes: CourseNodeProps[]): Map<string, number> {
+  const byY = [...nodes].sort((a, b) => a.position.y - b.position.y);
+  const rows: CourseNodeProps[][] = [];
+  for (const node of byY) {
+    const row = rows[rows.length - 1];
+    if (row && node.position.y - row[0].position.y <= ROW_TOLERANCE) row.push(node);
+    else rows.push([node]);
+  }
+  const ordered = rows.flatMap((row) => row.sort((a, b) => a.position.x - b.position.x));
+  return new Map(ordered.map((n, i) => [n.id, i]));
+}
+
 function Flow({ nodeProps, edgeProps, nodeTypes, edgeTypes, onNodesChange, onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick }) {
   const { fitView } = useReactFlow();
 
@@ -161,28 +178,31 @@ export function Explore() {
     () => (codes.length >= CODE_FILTER_THRESHOLD ? nodeProps.filter((n) => n.data.code === codes[codeIndex]) : nodeProps),
     [nodeProps, codes, codeIndex],
   );
-  // Tab order follows DOM order, which follows this array: sort top-to-bottom,
-  // then left-to-right so keyboard focus reads the graph in rows. The rank is
-  // taken from the initial layout and only recomputed when the set of nodes
-  // changes; re-sorting on every collision tick would shuffle DOM nodes and
-  // could knock focus off the node the user is on.
-  const nodeIdKey = (visibleNodeProps as CourseNodeProps[]).map((n) => n.id).join('|');
-  const nodeRank = useMemo(() => {
-    const sorted = [...(visibleNodeProps as CourseNodeProps[])].sort((a, b) => a.position.y - b.position.y || a.position.x - b.position.x);
-    return new Map(sorted.map((n, i) => [n.id, i]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodeIdKey]);
-  const orderedNodeProps = useMemo(
-    () => [...visibleNodeProps].sort((a, b) => (nodeRank.get(a.id) ?? 0) - (nodeRank.get(b.id) ?? 0)),
-    [visibleNodeProps, nodeRank],
-  );
   const visibleNodeIds = useMemo(() => new Set(visibleNodeProps.map((n) => n.id)), [visibleNodeProps]);
   const visibleEdgeProps = useMemo(
     () => (codes.length >= CODE_FILTER_THRESHOLD ? edgeProps.filter((e) => visibleNodeIds.has(e.source) && visibleNodeIds.has(e.target)) : edgeProps),
     [edgeProps, codes, visibleNodeIds],
   );
 
-  const { onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick } = useCollisionSimulation(visibleNodeProps, setNodeProps);
+  const { onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick, settledAt } = useCollisionSimulation(visibleNodeProps, setNodeProps);
+
+  // Tab order follows DOM order, which follows this array, so order it row by row:
+  // a whole visual row left to right, then the next row down. Rows come from where
+  // the cards actually settle - dagre lays a prerequisite level out as one row of
+  // 80px boxes, and the collision pass staggers the real 250px cards into two, so
+  // the dagre order zigzags between them. The rank is computed when a new graph
+  // loads and again once its layout settles, not on every tick: re-sorting while
+  // someone is tabbing would move DOM nodes and could knock focus off theirs.
+  const nodeIdKey = (visibleNodeProps as CourseNodeProps[]).map((n) => n.id).join('|');
+  const nodeRank = useMemo(
+    () => rowByRowRank(visibleNodeProps as CourseNodeProps[]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nodeIdKey, settledAt],
+  );
+  const orderedNodeProps = useMemo(
+    () => [...visibleNodeProps].sort((a, b) => (nodeRank.get(a.id) ?? 0) - (nodeRank.get(b.id) ?? 0)),
+    [visibleNodeProps, nodeRank],
+  );
 
   return (
     <>

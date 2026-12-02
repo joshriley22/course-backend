@@ -58,6 +58,9 @@ export function useCollisionSimulation(
     // alpha reheats that happen while a node is being dragged, so the
     // camera won't jump mid-drag.
     const [layoutTick, setLayoutTick] = useState(0);
+    // Set once each time a new graph's initial collision pass finishes (not on
+    // drag reheats), so callers can act on the settled positions - e.g. Tab order.
+    const [settledAt, setSettledAt] = useState(0);
     const lastFitAtRef = useRef(0);
 
     useEffect(() => {
@@ -108,7 +111,9 @@ export function useCollisionSimulation(
             .on('end', () => {
                 if (hasSettledOnce) return;
                 hasSettledOnce = true;
-                setLayoutTick(Date.now());
+                const now = Date.now();
+                setLayoutTick(now);
+                setSettledAt(now);
             });
 
         simulationRef.current = simulation;
@@ -167,5 +172,5 @@ export function useCollisionSimulation(
         simulationRef.current?.alphaTarget(0);
     }, []);
 
-    return { onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick };
+    return { onNodeDragStart, onNodeDrag, onNodeDragStop, layoutTick, settledAt };
 }
